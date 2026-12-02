@@ -1,7 +1,8 @@
 /** Word exports for Academy assignments and the combined proposal (lazy-loaded). */
 import { AlignmentType, Document, Footer, Header, HeadingLevel, Packer, PageNumber, Paragraph, TextRun } from 'docx';
 import { COURSE, READINGS } from '@/content/course';
-import { getSettings } from './store';
+import { getSettings, setSettings } from './store';
+import { assignmentFileName, firstNameForFile } from './format';
 import { readCourse, work } from './courseStore';
 
 const FONT = 'Calibri';
@@ -53,15 +54,29 @@ function weekBody(n: number, useSubmitted: boolean): Paragraph[] {
   return out;
 }
 
+/** Make sure we have a first name for the file name; ask once and remember it in Settings. */
+function ensureLearnerName(): string {
+  const current = getSettings().learnerName;
+  if (firstNameForFile(current)) return current;
+  const typed = typeof window !== 'undefined' ? window.prompt('Your first name (used to name your file, e.g. Noelle_wk1):', '') : '';
+  if (typed && firstNameForFile(typed)) {
+    setSettings({ learnerName: typed.trim() });
+    return typed.trim();
+  }
+  return current;
+}
+
 export async function exportAssignment(n: number) {
+  const name = ensureLearnerName();
   const s = readCourse();
   const w = work(s, n);
   const def = COURSE[n - 1];
   const meta = w.submittedAt && !w.editing ? `Submitted ${new Date(w.submittedAt).toLocaleString()}${w.submissions > 1 ? ` (version ${w.submissions})` : ''}` : 'Draft — not yet submitted';
-  await save(doc(`Week ${n}: ${def.assignment.title}`, [para(meta, { italics: true, color: '6A6158' }), para(`Expected output: ${def.assignment.output}`, { italics: true }), ...weekBody(n, true)]), `researchforge-week${n}.docx`);
+  await save(doc(`Week ${n}: ${def.assignment.title}`, [para(meta, { italics: true, color: '6A6158' }), para(`Expected output: ${def.assignment.output}`, { italics: true }), ...weekBody(n, true)]), assignmentFileName(name, n));
 }
 
 export async function exportProtocol() {
+  const name = ensureLearnerName();
   const children: Paragraph[] = [para('Draft research proposal assembled from Research Design Academy assignments. For faculty review; not an IRB submission.', { italics: true, color: '6A6158' })];
   const titles = ['1. Research story and question', '2. Literature and evidence gap', '3. Design, measures and analysis', '4. Mentor, logistics and dissemination', '5. Ethics and IRB preparation'];
   COURSE.forEach((w, i) => {
@@ -71,5 +86,5 @@ export async function exportProtocol() {
   children.push(head('Key references', HeadingLevel.HEADING_1));
   const ids = [...new Set(COURSE.flatMap((w) => w.readings))];
   ids.forEach((id, i) => children.push(para(`${i + 1}. ${READINGS[id].cite}`, { size: 20 })));
-  await save(doc('Research proposal (draft)', children), 'researchforge-proposal.docx');
+  await save(doc('Research proposal (draft)', children), `${firstNameForFile(name) || 'Resident'}_proposal.docx`);
 }

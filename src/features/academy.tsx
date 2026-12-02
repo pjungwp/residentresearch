@@ -9,9 +9,9 @@ import { TONE_CLASSES } from '@/content/fields';
 import {
   useCourse, work, setValue, assignmentStatus, missingRequired, submit, reopen, assignmentText, bringToConcierge, updateCourse, exportCourseJson, importCourseJson, type CourseState
 } from '@/lib/courseStore';
-import { DEFAULT_FACULTY_EMAIL, setSettings, useSettings } from '@/lib/store';
+import { DEFAULT_FACULTY_EMAIL, getSettings, setSettings, useSettings } from '@/lib/store';
 import { askConcierge, AIError, phiWarnings } from '@/lib/ai';
-import { downloadFile } from '@/lib/format';
+import { assignmentFileName, downloadFile } from '@/lib/format';
 import { usePageTitle } from '@/lib/usePageTitle';
 import { useToast } from '@/components/ui/Toast';
 import { Markdown } from './studio';
@@ -490,7 +490,7 @@ function AssignmentPanel({ week, course }: { week: CourseWeek; course: CourseSta
   const openEmail = (values: Record<string, string>, submittedAt: string | number) => {
     const to = settings.facultyEmail.trim() || DEFAULT_FACULTY_EMAIL;
     const who = settings.learnerName ? ` — ${settings.learnerName}` : '';
-    const body = `${assignmentText(course, n, values)}\n\n— Submitted ${new Date(submittedAt).toLocaleString()} from ResearchForge${settings.learnerName ? ` by ${settings.learnerName}` : ''}. Please attach the Word file that just downloaded.`;
+    const body = `${assignmentText(course, n, values)}\n\n— Submitted ${new Date(submittedAt).toLocaleString()} from ResearchForge${settings.learnerName ? ` by ${settings.learnerName}` : ''}. Please attach the Word file that just downloaded (${assignmentFileName(getSettings().learnerName, n)}).`;
     const url = `mailto:${to}?subject=${encodeURIComponent(`ResearchForge Week ${n}: ${week.assignment.title}${who}`)}&body=${encodeURIComponent(body.slice(0, 1800))}`;
     window.location.href = url;
   };

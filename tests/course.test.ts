@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { COURSE, READINGS } from '@/content/course';
+import { assignmentFileName, firstNameForFile } from '@/lib/format';
 import { FIELDS, fieldByKey, SECTIONS, WEEKS } from '@/content/fields';
 import { assignmentStatus, bringToConcierge, missingRequired, readCourse, reopen, setValue, submit, updateCourse } from '@/lib/courseStore';
 import { getProjectCached, loadAll } from '@/lib/store';
@@ -73,5 +74,17 @@ describe('question starters follow the question type', () => {
     expect(starterFor(q, { framework: 'PEO' })).toMatch(/experience/);
     expect(isBlankAnswer(q, starterFor(q, { framework: 'SPIDER' })!)).toBe(true);
     expect(isBlankAnswer(q, 'How do residents experience night float?')).toBe(false);
+  });
+});
+
+describe('assignment file names', () => {
+  it('uses the first name and week', () => {
+    expect(assignmentFileName('Noelle Smith', 1)).toBe('Noelle_wk1.docx');
+    expect(assignmentFileName('Dr. andrea Lopez, MD', 2)).toBe('Andrea_wk2.docx');
+    expect(assignmentFileName('  Brianna  ', 3)).toBe('Brianna_wk3.docx');
+    expect(firstNameForFile("Mary-Jo O'Neil")).toBe('Mary-Jo');
+  });
+  it('falls back when no name is set', () => {
+    expect(assignmentFileName('', 4)).toBe('Resident_wk4.docx');
   });
 });

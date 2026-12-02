@@ -281,6 +281,7 @@ export function SettingsPage() {
           <h2 className="text-[1.25rem]">Academy submissions</h2>
           <label className="block">
             <span className="field-label">Your name</span>
+            <span className="field-hint">Your first name names your files, e.g. Noelle_wk1.docx.</span>
             <input className="input mt-1" value={s.learnerName} onChange={(e) => setSettings({ learnerName: e.target.value })} />
           </label>
           <label className="block">

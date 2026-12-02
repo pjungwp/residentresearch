@@ -28,3 +28,18 @@ export function downloadFile(name: string, content: string, type = 'application/
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+const TITLES = /^(dr|doctor|mr|mrs|ms|miss|mx|prof|professor)\.?$/i;
+
+/** First name for file names: "Dr. Noelle Smith, MD" → "Noelle". Empty when no usable name. */
+export function firstNameForFile(name: string): string {
+  const words = (name || '').trim().split(/[\s,]+/).filter(Boolean);
+  const first = words.find((w) => !TITLES.test(w)) ?? '';
+  const clean = first.normalize('NFC').replace(/[^\p{L}\p{M}'-]/gu, '').replace(/^['-]+|['-]+$/g, '');
+  return clean ? clean.charAt(0).toUpperCase() + clean.slice(1) : '';
+}
+
+/** Assignment file name: Noelle_wk1.docx (falls back to Resident_wk1.docx). */
+export function assignmentFileName(name: string, week: number | string, ext = 'docx'): string {
+  return `${firstNameForFile(name) || 'Resident'}_wk${week}.${ext}`;
+}
