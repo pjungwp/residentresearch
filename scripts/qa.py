@@ -154,12 +154,11 @@ async def main():
         # ---- Text size button
         await page.goto(BASE + "/")
         before = await page.evaluate("getComputedStyle(document.documentElement).fontSize")
-        await page.get_by_role("button", name=re.compile("Text size")).click()
+        await page.get_by_role("button", name="Text size").click()
+        await page.get_by_role("button", name="Extra large").click()
         after = await page.evaluate("getComputedStyle(document.documentElement).fontSize")
         if before == after: problems.append(f"[text size] unchanged {before}")
-        await page.get_by_role("button", name=re.compile("Text size")).click()
-        await page.get_by_role("button", name=re.compile("Text size")).click()
-        await page.get_by_role("button", name=re.compile("Text size")).click()  # back to Large
+        await page.get_by_role("button", name=re.compile("^Large")).click()
         if errs: problems.append(f"[pageerror flow] {errs[:3]}")
         await ctx.close()
 
@@ -183,11 +182,11 @@ async def main():
                 if r in ("/", "/academy/week/1", f"/p/{pid}/stage/2", f"/p/{pid}/mentor"):
                     await page.screenshot(path=str(OUT / f"{w}x{h}_{r.strip('/').replace('/', '_') or 'home'}.png"))
             # largest text size still fits
-            await page.evaluate("localStorage.setItem('rc.settings', JSON.stringify({...JSON.parse(localStorage.getItem('rc.settings')||'{}'), textSize:'xxl'}))")
+            await page.evaluate("localStorage.setItem('rc.text-size', '130')")
             for r in ["/", "/academy/week/2", f"/p/{pid}/stage/5"]:
                 await page.goto(BASE + r, wait_until="networkidle")
                 ov = await overflow(page)
-                if ov > 0: problems.append(f"[overflow xxl {ov}px] {w}x{h} {r} {await culprits(page)}")
+                if ov > 0: problems.append(f"[overflow 130% {ov}px] {w}x{h} {r} {await culprits(page)}")
             if w in (390, 1440):
                 await page.emulate_media(color_scheme="dark")
                 await page.goto(BASE + "/academy/week/2", wait_until="networkidle")

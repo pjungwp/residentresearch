@@ -3,9 +3,19 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Shared header (src/vendor/app-header.js) in this app's colours. Its windows keep the page's colours, not the header bar's. */
+:root {
+  --ah-logo-bg: #FFF9F3;
+  --ah-panel: var(--surface);
+  --ah-panel-ink: var(--ink);
+  --ah-button: var(--btn-primary);
+  --ah-button-ink: #fff;
+}
+:root[data-skin] { --ah-panel: linear-gradient(var(--sk-surface), var(--sk-surface)), var(--sk-bg); --ah-button-ink: var(--sk-on-accent); }
+app-header { --ah-accent: var(--teal); --ah-line: var(--line-strong); --ah-title-font: 'Fraunces Variable', Georgia, serif; }
+
 @layer base {
   html {
-    font-size: var(--ui-scale, 100%);
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
@@ -95,6 +105,7 @@
     white-space: nowrap;
   }
   @media (max-width: 767px) { .btn { min-height: 48px; } }
+  @media (max-width: 359px) { .btn { white-space: normal; } }
   .btn-primary { background: var(--btn-primary); color: #fff; }
   .btn-primary:hover { background: var(--btn-primary-hover); color: #fff; }
   .btn-secondary { background: var(--surface); color: var(--teal); border-color: var(--line-strong); }

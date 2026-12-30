@@ -11,6 +11,7 @@ import { createProject, fv, setSettings, useProject, useProjects, useSettings } 
 import { LiveBlueprint } from './blueprint';
 import { FIELDS, TONE_CLASSES, WEEKS } from '@/content/fields';
 import { weekStatus } from '@/lib/progress';
+import { useBackCloses } from '@/lib/useBackCloses';
 
 /* ───────── project context ───────── */
 interface Ctx {
@@ -25,44 +26,31 @@ export function useProjectCtx(): Ctx {
   return c;
 }
 
-export function Logo({ compact }: { compact?: boolean }) {
+/** Dr. Lin's standard header (src/vendor/app-header.js). Its height is shared as --app-header-h. */
+export function SiteHeader({ children }: { children?: ReactNode }) {
+  const ref = useRef<HTMLElement>(null);
+  const navigate = useNavigate();
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const go = (e: Event) => {
+      e.preventDefault();
+      navigate(e.type === 'app-home' ? '/' : '/about');
+    };
+    el.addEventListener('app-home', go);
+    el.addEventListener('app-about', go);
+    const size = new ResizeObserver(() => document.documentElement.style.setProperty('--app-header-h', `${el.offsetHeight}px`));
+    size.observe(el);
+    return () => {
+      el.removeEventListener('app-home', go);
+      el.removeEventListener('app-about', go);
+      size.disconnect();
+    };
+  }, [navigate]);
   return (
-    <Link to="/" className="flex min-w-0 items-center gap-2 text-ink no-underline hover:no-underline" aria-label="ResearchForge home">
-      <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true" className="shrink-0">
-        <rect width="32" height="32" rx="9" fill="#F8D9C8" />
-        <circle cx="23.5" cy="8.5" r="4.5" fill="#EFA99C" />
-        <path d="M10 23V9h7a4.2 4.2 0 0 1 0 8.4h-3.4" fill="none" stroke="#A6503C" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M17.6 17.4L22.5 23" stroke="#5D7F63" strokeWidth="2.8" strokeLinecap="round" />
-      </svg>
-      {!compact && <span className="truncate font-display text-[1.3125rem] font-bold tracking-tight">ResearchForge</span>}
-    </Link>
-  );
-}
-
-const SIZES = [
-  { id: 'md', label: 'Standard', scale: '100%' },
-  { id: 'lg', label: 'Large', scale: '112.5%' },
-  { id: 'xl', label: 'Larger', scale: '125%' },
-  { id: 'xxl', label: 'Largest', scale: '137.5%' }
-] as const;
-
-/** "Aa" button: cycles through text sizes; applies everywhere. */
-export function TextSizeButton({ className = '' }: { className?: string }) {
-  const { textSize } = useSettings();
-  const i = Math.max(0, SIZES.findIndex((x) => x.id === textSize));
-  const next = SIZES[(i + 1) % SIZES.length];
-  return (
-    <button
-      type="button"
-      className={`flex h-11 min-w-[44px] items-center justify-center gap-0.5 rounded-xl border border-line-strong bg-surface px-2.5 font-display font-bold text-ink hover:bg-sage ${className}`}
-      onClick={() => setSettings({ textSize: next.id })}
-      aria-label={`Text size: ${SIZES[i].label}. Change to ${next.label}`}
-      title={`Text size: ${SIZES[i].label}`}
-    >
-      <span className="text-[0.875rem] leading-none">A</span>
-      <span className="text-[1.25rem] leading-none">A</span>
-      <span className="ml-1 hidden text-[0.8125rem] font-semibold text-slate min-[420px]:inline">{SIZES[i].label}</span>
-    </button>
+    <app-header ref={ref} app-title="ResearchForge" accent="Forge" home="/" about="/about" share-url="https://residentresearch.netlify.app" text-key="rc.text-size">
+      {children}
+    </app-header>
   );
 }
 
@@ -163,13 +151,10 @@ export function applyLook(theme: string, skin: string) {
 
 /** Applies the theme preference to <html>. */
 export function ThemeSync() {
-  const { theme, textSize, skin } = useSettings();
+  const { theme, skin } = useSettings();
   useEffect(() => {
     applyLook(theme, skin);
   }, [theme, skin]);
-  useEffect(() => {
-    document.documentElement.style.setProperty('--ui-scale', SIZES.find((x) => x.id === textSize)?.scale ?? '112.5%');
-  }, [textSize]);
   return null;
 }
 
@@ -289,6 +274,10 @@ export function ProjectShell() {
   const [search, setSearch] = useState(false);
   const loc = useLocation();
   const navigate = useNavigate();
+  useBackCloses(drawer, () => setDrawer(false));
+  useBackCloses(more, () => setMore(false));
+  useBackCloses(menu, () => setMenu(false));
+  useBackCloses(search, () => setSearch(false));
   const width = Math.min(Math.max(settings.blueprintWidth, 300), 520);
 
   useEffect(() => {
@@ -378,16 +367,19 @@ export function ProjectShell() {
 
   return (
     <ProjectCtx.Provider value={{ project, update, openBlueprint: () => setDrawer(true) }}>
-      <div className="flex min-h-[100dvh]">
-        <a href="#main" className="skip-link">
-          Skip to content
-        </a>
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
+      {/* Scrolls away; the project bar below stays. */}
+      <header className="sticky top-[calc(-1*var(--app-header-h))] border-b border-line" style={{ background: 'var(--header-bg)' }}>
+        <div className="px-[var(--gutter)]">
+          <SiteHeader />
+        </div>
+      </header>
+      <div className="flex min-h-[calc(100dvh-var(--app-header-h))]">
         {/* Rail */}
-        <aside className={`sticky top-0 hidden h-[100dvh] shrink-0 flex-col border-r border-line bg-surface min-[600px]:flex ${settings.railExpanded ? 'w-[220px]' : 'w-[76px]'}`} aria-label="Main navigation">
-          <div className={`flex h-[var(--header-h)] shrink-0 items-center border-b border-line ${settings.railExpanded ? 'px-3' : 'justify-center'}`}>
-            <Logo compact={!settings.railExpanded} />
-          </div>
-          <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-2">
+        <aside className={`hidden shrink-0 border-r border-line bg-surface min-[600px]:block ${settings.railExpanded ? 'w-[220px]' : 'w-[76px]'}`} aria-label="Main navigation">
+          <nav className="sticky top-0 flex h-[calc(100dvh-var(--app-header-h))] flex-col gap-1 overflow-y-auto p-2">
             {nav.map((n) => {
               const active = isActive(n);
               return (
@@ -434,9 +426,6 @@ export function ProjectShell() {
           {/* Header ≤ 56px + thin progression */}
           <header className="sticky top-0 z-30 border-b border-line backdrop-blur" style={{ background: 'var(--header-bg)' }}>
             <div className="flex h-[var(--header-h)] items-center gap-2 px-[var(--gutter)]">
-              <div className="min-[600px]:hidden">
-                <Logo compact />
-              </div>
               {/* Project menu */}
               <div className="relative min-w-0 flex-1">
                 <button type="button" className="flex max-w-full items-center gap-1.5 rounded-lg px-1.5 py-1 text-left hover:bg-sage" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
@@ -483,7 +472,6 @@ export function ProjectShell() {
               <div className="hidden min-[900px]:block">
                 <SaveIndicator state={saveState} />
               </div>
-              <TextSizeButton />
               {panelPage && (
                 <>
                   <button type="button" className="btn btn-secondary btn-sm min-[1200px]:hidden" onClick={() => setDrawer(true)} aria-haspopup="dialog">
@@ -601,7 +589,7 @@ export function ProjectShell() {
               const active = isActive(n);
               return (
                 <li key={n.label}>
-                  <Link to={n.to} aria-current={active ? 'page' : undefined} className={`flex h-full flex-col items-center justify-center gap-0.5 text-[0.875rem] font-semibold no-underline hover:no-underline ${active ? 'text-teal' : 'text-slate'}`}>
+                  <Link to={n.to} aria-current={active ? 'page' : undefined} className={`flex h-full flex-col items-center justify-center gap-0.5 text-[0.875rem] max-[359px]:text-[0.75rem] font-semibold no-underline hover:no-underline ${active ? 'text-teal' : 'text-slate'}`}>
                     <n.icon size={22} aria-hidden />
                     {n.label}
                   </Link>
@@ -609,7 +597,7 @@ export function ProjectShell() {
               );
             })}
             <li>
-              <button type="button" aria-expanded={more} onClick={() => setMore(true)} className={`flex h-full w-full flex-col items-center justify-center gap-0.5 text-[0.875rem] font-semibold ${['/evidence', '/proposal', '/review'].some((s) => path.includes(s)) ? 'text-teal' : 'text-slate'}`}>
+              <button type="button" aria-expanded={more} onClick={() => setMore(true)} className={`flex h-full w-full flex-col items-center justify-center gap-0.5 text-[0.875rem] max-[359px]:text-[0.75rem] font-semibold ${['/evidence', '/proposal', '/review'].some((s) => path.includes(s)) ? 'text-teal' : 'text-slate'}`}>
                 <MoreHorizontal size={22} aria-hidden />
                 More
               </button>
@@ -630,16 +618,14 @@ export function SimpleShell({ children, wide }: { children: ReactNode; wide?: bo
       <a href="#main" className="skip-link">
         Skip to content
       </a>
-      <header className="sticky top-0 z-30 border-b border-line backdrop-blur" style={{ background: 'var(--header-bg)' }}>
-        <div className={`mx-auto flex h-[var(--header-h)] items-center gap-2 px-[var(--gutter)] ${wide ? 'max-w-[1400px]' : 'max-w-[1200px]'}`}>
-          <Logo />
-          <TopTabs className="ml-4 hidden min-[900px]:flex" />
-          <div className="ml-auto flex items-center gap-1.5">
-            <TextSizeButton />
+      <header className="sticky top-0 z-30 border-b border-line backdrop-blur max-[899px]:top-[calc(-1*var(--app-header-h))]" style={{ background: 'var(--header-bg)' }}>
+        <div className={`mx-auto px-[var(--gutter)] ${wide ? 'max-w-[1400px]' : 'max-w-[1200px]'}`}>
+          <SiteHeader>
+            <TopTabs className="hidden min-[900px]:flex" />
             <NavLink to="/settings" aria-label="Settings" title="Settings" className={({ isActive }) => `grid h-11 w-11 place-items-center rounded-xl no-underline hover:bg-sage ${isActive ? 'text-teal' : 'text-slate'}`}>
               <Cog size={22} aria-hidden />
             </NavLink>
-          </div>
+          </SiteHeader>
         </div>
         <div className="border-t border-line px-[var(--gutter)] py-1.5 min-[900px]:hidden">
           <TopTabs className="justify-center" />

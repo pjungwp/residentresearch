@@ -143,7 +143,7 @@ export function StudioPage() {
   );
 
   return (
-    <div className="mx-auto flex h-[calc(100dvh-var(--header-h)-18px-var(--bottom-nav-h)-var(--safe-bottom))] max-w-[920px] flex-col min-[600px]:h-[calc(100dvh-var(--header-h)-18px)]">
+    <div className="mx-auto flex h-[calc(100dvh-var(--app-header-h)-var(--header-h)-18px-var(--bottom-nav-h)-var(--safe-bottom))] max-w-[920px] flex-col min-[600px]:h-[calc(100dvh-var(--app-header-h)-var(--header-h)-18px)]">
       {/* Compact assignment context */}
       <div className="shrink-0 px-[var(--gutter)] pt-3">
         <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-line px-3 py-2 ${tone.soft}`}>

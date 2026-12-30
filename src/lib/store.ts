@@ -365,7 +365,7 @@ export interface Settings {
   /** optional shared skin from app-skins ('' = the app's own look); overrides theme while set */
   skin: string;
   lastProjectId: string;
-  /** reading size: 100% / 112.5% / 125% / 137.5% */
+  /** reading size chosen before the shared header; main.tsx carries it over to `rc.text-size` */
   textSize: 'md' | 'lg' | 'xl' | 'xxl';
   /** where course assignments are sent */
   facultyEmail: string;

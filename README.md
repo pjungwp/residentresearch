@@ -15,7 +15,7 @@ Two separate experiences that share one look and feel:
 
 **AI is optional everywhere.** Lessons, assignments, Concierge stages, citation checks and exports all work without it. Every AI button is labeled *uses paid API credits*, because each request is billed to the program's Anthropic account.
 
-**Readability:** the Aa button in the header switches text size between 100%, 112.5% (the default), 125% and 137.5%.
+**Readability:** the Text button in the header switches text size between 100%, 115% (the default) and 130%.
 
 Readings are standard health-professions-education sources, each one checked before it was added. They are not presented as any program's syllabus.
 

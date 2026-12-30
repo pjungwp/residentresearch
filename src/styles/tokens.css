@@ -53,7 +53,8 @@
   --radius-card: 16px;
   --radius-control: 10px;
   --gutter: clamp(16px, 2vw + 6px, 32px);
-  --header-h: 60px;
+  --header-h: max(60px, 3.6rem);
+  --app-header-h: 64px; /* set by SiteHeader */
   --bottom-nav-h: 66px;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   color-scheme: light;

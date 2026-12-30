@@ -12,6 +12,7 @@ import {
 import { DEFAULT_FACULTY_EMAIL, getSettings, setSettings, useSettings } from '@/lib/store';
 import { askConcierge, AIError, phiWarnings } from '@/lib/ai';
 import { assignmentFileName, downloadFile } from '@/lib/format';
+import { useBackCloses } from '@/lib/useBackCloses';
 import { usePageTitle } from '@/lib/usePageTitle';
 import { useToast } from '@/components/ui/Toast';
 import { Markdown } from './studio';
@@ -278,6 +279,7 @@ export function AcademyWeek() {
 function SlideDeck({ week }: { week: CourseWeek }) {
   const course = useCourse();
   const [present, setPresent] = useState(false);
+  useBackCloses(present, () => setPresent(false));
   const total = week.slides.length;
   const i = Math.min(course.slide[week.n] ?? 0, total - 1);
   const go = (k: number) =>
